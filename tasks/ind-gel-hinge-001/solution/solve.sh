@@ -1,0 +1,3 @@
+#!/bin/bash
+set -euo pipefail
+"${VLE_PYTHON:-python3}" "$(dirname "$0")/invert.py" "${VLE_WORKSPACE_DIR:-/workspace}"

@@ -1,0 +1,33 @@
+schema_version = "1.4"
+artifacts = [{ source = "/workspace/answer.json", destination = "answer.json" }]
+
+[task]
+name = "vle/ind-gel-hinge-001"
+version = "1.0.0"
+description = "Recover a common virtual hinge axis from gel deformation and unsigned overload events."
+keywords = ["visuotactile", "elastic deformation", "wrenches", "axis calibration"]
+
+[metadata]
+domain = "D04 Industrial Engineering"
+capability = "III. Super-Decoding"
+modality = "multi_image"
+image_count = 8
+image_resolution = "1280x1280"
+audio_removed = true
+face_policy = "strict_zero_face"
+source_platform = "TaF-Dataset on Hugging Face"
+source_id = "jiamig/taf-dataset custom_designed_6*6_mark_obj1"
+source_license = "MIT"
+reward_rule = "Binary. Unoriented angle <= 8 degrees and closest point distance <= 2.5 mm."
+[agent]
+timeout_sec = 2700
+[environment]
+build_timeout_sec = 900
+cpus = 2
+memory_mb = 4096
+storage_mb = 6144
+workdir = "/workspace"
+network_mode = "public"
+[verifier]
+timeout_sec = 90
+user = "root"

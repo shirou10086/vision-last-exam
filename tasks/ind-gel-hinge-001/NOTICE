@@ -1,0 +1,37 @@
+TaF-Dataset
+TaF-VLA: Tactile-Force Alignment in Vision-Language-Action Models for
+Force-aware Manipulation
+https://huggingface.co/datasets/jiamig/taf-dataset/tree/239c8ee8156bf11eb6d6c11c004f9a8721528d9d
+https://github.com/mrHuangyz/TaF-VLA
+
+Source sequence: taf_dataset/custom_designed/custom_designed_6*6_mark_obj1.
+Original optical sensor video and synchronized force/torque measurements.
+Sampled in disjoint acquisition blocks, resized to 64 by 64, shuffled and
+packed as lossless mosaics. Moments were converted from N m to N mm.
+Switch bits are virtual differential hinge loads computed from real wrenches.
+The virtual hinge is an author-defined calibration target. No hardware
+hinge or physical limit switch was recorded by the source authors.
+
+Dataset card license: MIT. License text from the accompanying TaF-VLA project:
+
+MIT License
+
+Copyright (c) 2025 mrHuangyz
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
