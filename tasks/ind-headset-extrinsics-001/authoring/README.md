@@ -2,6 +2,8 @@
 
 The input is one calibration problem. All 32 images share the same camera mount and sample phase. The unknown assignment crosses recording boundaries. A temporal head–wrist match such as [#587](https://github.com/vision-last-exam/vision-last-exam/pull/587) has two image streams. Here the second stream contains only tracker poses. The static room supplies constraints even while a hand moves a prop. Neither a hand trajectory nor the prop path used in [#222](https://github.com/vision-last-exam/vision-last-exam/pull/222) enters the answer.
 
+[The sampling code for #222](https://github.com/vision-last-exam/vision-last-exam/pull/222/files) draws Aria clips 1850, 1852, 1855, 2232, 2533, 2534, 2535 and 2685. Here the four Quest 3 recordings come from a different device split. No original clips overlap. The measurements also differ from the reciprocal object bearings in [#532](https://github.com/vision-last-exam/vision-last-exam/pull/532) and the minimum-motion pivot of two tracked marker frames in [#686](https://github.com/vision-last-exam/vision-last-exam/pull/686). The unknown here includes a nonlinear lens projection shared across bouts.
+
 ## Rebuild and provenance
 
 Download `clip-000000.tar`, `clip-000001.tar`, `clip-000002.tar` and `clip-000006.tar` from [HOT3D train_quest3](https://huggingface.co/datasets/bop-benchmark/hot3d/tree/main/train_quest3) to a single directory. These were the four clips available for this experiment before calibration was attempted. Run from the task directory with Python 3.12 and the packages in the Dockerfile.
@@ -37,3 +39,13 @@ The two-stage control in `ablate.py` receives the inferred order, keeps the init
 Omitting bout 3 fails the principal-point x tolerance. The full set supplies stronger evidence than every individual subset. The discrete assignment certificate does not establish global uniqueness of every continuous lens coefficient.
 
 The ordering alone has 32! possible assignments. Even with unlimited zoom, a human must relate the subpixel residuals across changing viewpoints to a single off-axis camera centre and the unknown wide-angle lens. This observation motivates the task. There has been no trained-observer study. See [evaluation](EVALUATION.md) for agent trials and controls.
+
+## File-size shortcut
+
+Run `python authoring/metadata.py environment/assets` without reading the image bytes. Motion blur might make fast exposures more compressible. Ranking JPEG byte counts against adjacent tracker angular or linear speed gets at most 3 of 32 positions across all ten phases for each speed measure. At the correct phase, angular speed gets 1 position and linear speed gets 0.
+
+## Continuous parameter sensitivity
+
+Run `python authoring/conditioning.py environment/assets` for a second check that uses the released pixels and body poses only. After recovering the assignment, the script differentiates the signed angular epipolar error at the image-only solution. It holds robust weights fixed and normalizes the Jacobian columns. The resulting 15 columns have full local rank. The largest and smallest singular values in the development run were 2.553 and 0.00374. Weakly constrained combinations of polynomial coefficients are one reason to score angular radii directly.
+
+For independent zero-mean epipolar noise with standard deviation 1/512 radians (about one pixel), propagation through that linearization gives maximum component standard deviations of 0.027° in orientation, 0.249 mm in position and 0.250 pixels across the six reported optical values. This calculation conditions on the fit and the chosen correspondences. Multiple pairs reuse the same exposures and tracker poses. Correlations, lens-model bias and a wrong match can cause much larger errors, as the omission experiments illustrate.
