@@ -53,7 +53,7 @@ def save(name, prompt, images, truth):
     path.mkdir(parents=True, exist_ok=True)
     for i, im in enumerate(images, 1):
         if not cv2.imwrite(str(path / f"{i}.png"), im):
-            raise IOError(path)
+            raise OSError(path)
     (path / "prompt.txt").write_text(prompt)
     (path / "truth.json").write_text(json.dumps(truth, indent=2))
     print(name, truth)
@@ -71,10 +71,9 @@ def visibility():
         cam, o, ims = frame(clip, i)
         R, T = pose(cam["T_world_from_camera"])
 
-        def depths(k):
-            return ((world(o, k) - T) @ R)[:, 2]
-
-        assert depths(blocker).max() < depths(target).min()
+        near, far = [((world(o, k) - T) @ R)[:, 2] for k in (blocker, target)]
+        if near.max() >= far.min():
+            raise ValueError("Ambiguous depth order")
         a, b = mask(o[target]), mask(o[blocker])
         truth.append(round(float(100 * (a & b).sum() / a.sum()), 3))
         images.append(ims[0])

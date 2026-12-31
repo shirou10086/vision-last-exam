@@ -25,7 +25,7 @@ Three adjacent clips from one Quest 3 recording (P0002_210fc0da). GPT-6.3 Astra 
 
 | Pilot | Correct | Ground truth and caveats |
 | --- | --- | --- |
-| Counterfactual visibility | 2/4 | Full silhouette intersection divided by rear silhouette area after checking disjoint camera depth ranges. Pair-only projected area, ignoring hands. Tolerance ±10 percentage points. Mean absolute error 9.62 points. |
+| Counterfactual visibility | 2/4 | Full silhouette intersection divided by rear silhouette area after checking disjoint camera depth ranges. Pair-only projected area, ignoring hands. Tolerance ±10 percentage points. Mean absolute error 9.61 points. |
 | Translation constraints | 4/5 | Positive-area intersection with the convex hull of the start and end footprints on the XZ plane. Exact sorted blocker lists. The graph has a cycle, so clearing everything by these moves alone is infeasible. No clearing order is scored. |
 | Hidden shape | 0/1 | Match one of 25 bowl width and bend variants. Original ranked first by mean projected mask IoU across four poses (0.9400), predicted candidate second (0.9273). This check uses privileged calibration and masks. |
 

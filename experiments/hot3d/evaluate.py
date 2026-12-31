@@ -11,24 +11,24 @@ for i in sys.argv[1:]:
         raise ValueError(i)
     path = Path("spatial") / i
     question = (path / "prompt.txt").read_text()
-    content = [dict(type="input_text", text=question)]
+    content = [{"type": "input_text", "text": question}]
     for j in range(1, 1 + len(list(path.glob("*.png")))):
         content.append(
-            dict(
-                type="input_image",
-                detail="high",
-                image_url="data:image/png;base64,"
+            {
+                "type": "input_image",
+                "detail": "high",
+                "image_url": "data:image/png;base64,"
                 + base64.b64encode((path / f"{j}.png").read_bytes()).decode(),
-            )
+            }
         )
-    req = dict(
-        model=model,
-        store=False,
-        stream=True,
-        instructions="Answer the visual measurement question without tools.",
-        reasoning={"effort": "low"},
-        input=[dict(role="user", content=content)],
-    )
+    req = {
+        "model": model,
+        "store": False,
+        "stream": True,
+        "instructions": "Answer the visual measurement question without tools.",
+        "reasoning": {"effort": "low"},
+        "input": [{"role": "user", "content": content}],
+    }
     token = os.environ["API_KEY"]
     r = urllib.request.Request(
         os.environ["RESPONSES_URL"],
@@ -56,7 +56,11 @@ for i in sys.argv[1:]:
                     print(i, res["model"], out, flush=True)
                     (path / "prediction.json").write_text(
                         json.dumps(
-                            dict(model=res["model"], usage=res["usage"], answer=out),
+                            {
+                                "model": res["model"],
+                                "usage": res["usage"],
+                                "answer": out,
+                            },
                             indent=2,
                         )
                     )
