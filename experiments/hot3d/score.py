@@ -18,6 +18,15 @@ DECISIONS = [
 ]
 
 
+PAUSES = [
+    f"{view}{risk}{mode}{clip}"
+    for risk in ("", "risk")
+    for mode in ("pause", "timing", "relay")
+    for view in ("", "view")
+    for clip in (0, 6)
+] + ["retime0", "retime6", "viewretime0", "viewretime6"]
+
+
 def close(x, y):
     return type(x) in (int, float) and 0 <= x <= 100 and abs(x - y) <= 10
 
@@ -30,8 +39,8 @@ def grade(name, truth, raw):
         return failed
     if type(answer) != list or len(answer) != len(truth):
         return failed
-    if name in DECISIONS:
-        if name.startswith(("plan", "ego")):
+    if name in DECISIONS or name in PAUSES:
+        if name.startswith(("plan", "ego")) or name[:-1].endswith("pause"):
             return [type(x) == int and x == y for x, y in zip(answer, truth)]
         return [
             type(x) == list and all(type(i) == int for i in x) and x == y
@@ -71,17 +80,44 @@ if __name__ == "__main__":
         "review": ["visibility", "constraints", "shape"],
         "challenge": CHALLENGES,
         "decisions": DECISIONS,
+        "pauses": PAUSES,
     }
+    summary = {}
     for name in groups[mode]:
         d = Path("spatial") / name
         truth = json.loads((d / "truth.json").read_text())
         prediction = json.loads((d / "prediction.json").read_text())
         raw = prediction["answer"]
         result = grade(name, truth, raw)
+        summary.setdefault(name[:-1], []).extend(result)
         print(name, sum(result), len(result), all(result))
         body.append(
-            f"<h2>{name} · {sum(result)}/{len(result)}</h2><p>{escape((d / 'prompt.txt').read_text())}</p><b>GT</b> {truth}<br><b>{escape(prediction['model'])}</b> {escape(raw)}<p>Correct by item: {result}</p>"
+            f"<h2 id='{name}'>{name} · {sum(result)}/{len(result)}</h2><p>{escape((d / 'prompt.txt').read_text())}</p><b>GT</b> {truth}<br><b>{escape(prediction['model'])}</b> {escape(raw)}<p>Correct by item: {result}</p>"
         )
         for path in sorted(d.glob("*.png"), key=lambda p: int(p.stem)):
-            body.append(f'<a href="{path}"><img src="{path}"></a>')
+            body.append(f'<a href="{path}"><img loading="lazy" src="{path}"></a>')
+    if mode == "pauses":
+        rows = []
+        for task in [
+            "pause",
+            "timing",
+            "relay",
+            "riskpause",
+            "risktiming",
+            "retime",
+            "riskrelay",
+        ]:
+            cells = []
+            for key in [task, "view" + task]:
+                scores = summary[key]
+                cells.append(
+                    f'<td><a href="#{key}0">{sum(scores)}/{len(scores)}</a></td>'
+                )
+            rows.append(f"<tr><td>{task}</td>{''.join(cells)}</tr>")
+        body.insert(
+            1,
+            '<p>Exact action match. Each cell covers two batches of five decisions. Click a score to inspect the inputs.</p><table cellpadding="8"><tr><th>Task</th><th>Plan</th><th>Stereo</th></tr>'
+            + "".join(rows)
+            + "</table>",
+        )
     Path(f"{mode}.html").write_text("\n".join(body))

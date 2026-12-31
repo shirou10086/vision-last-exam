@@ -96,3 +96,31 @@ Each condition uses two calls of five decisions each. Paired scores are correlat
 | Longest and shortest probe spans | — | 4/10 |
 
 The plan vs ego comparison changes both viewpoint and geometry information. It cannot isolate a causal effect of camera viewpoint. Human review and independent recordings are needed before submission.
+
+## Finite pause experiments
+
+Use the same data, dependencies and model settings as the decision trials. Run from the data directory with D pointing to this directory.
+
+    python "$D/pause.py"
+    python "$D/evaluate.py" pause0 pause6 viewpause0 viewpause6 timing0 timing6 viewtiming0 viewtiming6 relay0 relay6 viewrelay0 viewrelay6
+    python "$D/evaluate.py" riskpause0 riskpause6 viewriskpause0 viewriskpause6 risktiming0 risktiming6 viewrisktiming0 viewrisktiming6 riskrelay0 riskrelay6 viewriskrelay0 viewriskrelay6
+    python "$D/evaluate.py" retime0 retime6 viewretime0 viewretime6
+    python "$D/score.py" pauses
+
+Open pauses.html. A 30-tick pause freezes local translation and rotation, then motion resumes without catching up. Each object turns continuously along a two-segment route. Score only the selected action. Pause asks for one ID at tick 10, timing asks for an ID and pause onset, and relay asks for ordered IDs at ticks 10 and 40.
+
+Risk variants minimize the maximum overlap duration under the indicated turns, reversed turns and no turns. They use fresh motion seeds and retain cases where the winner differs from the first ranked nominal solution, with ties broken by action order. Retime is a subsequent timing sample requiring a different onset from every nominal optimum. Standard relay excludes a first action equal to the top single action. The minimum winning margins are 10, 7 and 8 ticks for pause, timing and relay. Rounded plan coordinates must preserve a unique winner. An independent OpenCV check agreed on the optimal actions in all 40 risk and retime items.
+
+These are selected stress tests. The view pairs share scenarios, some motions occur in multiple tasks, and only two source layouts are used. Do not interpret differences between standard and risk scores as a controlled effect of uncertainty. Each score covers two calls of five decisions with GPT-6.3 Astra low. No human baseline is available.
+
+| Variant | Plan | Stereo |
+| --- | ---: | ---: |
+| Pause | 6/10 | 9/10 |
+| Timing | 6/10 | 4/10 |
+| Relay | 5/10 | 2/10 |
+| Risk pause | 1/10 | 4/10 |
+| Risk timing | 5/10 | 4/10 |
+| Retime | 6/10 | 3/10 |
+| Risk relay | 2/10 | 4/10 |
+
+Pooling the two selected timing batches yields 11/20 on plans and 7/20 on stereo. Keep the two batch scores visible because the sampling filters differ.

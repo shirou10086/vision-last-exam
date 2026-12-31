@@ -5,12 +5,13 @@ import sys
 import urllib.request
 from pathlib import Path
 
-from score import CHALLENGES, DECISIONS
+from score import CHALLENGES, DECISIONS, PAUSES
 
 model = os.environ["MODEL"]
 for i in sys.argv[1:]:
     if (
-        i not in DECISIONS
+        i not in PAUSES
+        and i not in DECISIONS
         and i not in CHALLENGES
         and i not in ("shape", "constraints", "visibility")
     ):
