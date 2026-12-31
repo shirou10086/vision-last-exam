@@ -124,3 +124,18 @@ These are selected stress tests. The view pairs share scenarios, some motions oc
 | Risk relay | 2/10 | 4/10 |
 
 Pooling the two selected timing batches yields 11/20 on plans and 7/20 on stereo. Keep the two batch scores visible because the sampling filters differ.
+
+## Compact multimodel comparison
+
+Generate the pause and probe groups first. Run the following inside the data directory using the same Python environment.
+
+    python "$D/compact.py"
+    groups="viewriskpause0 viewriskpause6 viewriskrelay0 viewriskrelay6 probe0 probe6 viewrisktiming0 viewrisktiming6 viewretime0 viewretime6"
+    COMPACT_LABEL=trial EFFORT=max python "$D/evaluate.py" $groups
+    python "$D/compare_models.py" trial
+
+The command example uses Bash. Set MODEL, RESPONSES_URL and API_KEY for the intended provider. Use a unique identifier for each trial. The evaluator refuses to overwrite compact predictions. For another API, save each compact/GROUP/LABEL.json with the model, raw answer string and usage (OpenAI Responses or Chat Completions fields). The comparison takes one or more labels and renders comparison.html locally. It scores only completed groups, with strict JSON matching. Check coverage before comparing results.
+
+Each prompt uses one PNG. Motion boards retain the first stereo pair and all five independent commands. They share a crop covering the colored markers plus padding and keep the signed angles. Probe boards arrange all five targets in rows with marked left, clean left and clean right views. The prompt and images are separate from the reference answers. These boards omit adjacent stereo pairs and rescale the views, so use the compact baseline for comparisons.
+
+The same GPT-6.3 Astra low endpoint reported 157,920 input tokens for the original 50 decisions and 31,520 for the compact version. This measures input usage only. Max reasoning can dominate the total token count. Reported usage excludes unsuccessful requests.
