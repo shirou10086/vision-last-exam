@@ -2,6 +2,8 @@
 
 Authoring experiments only. No Harbor task or upstream submission. Keep generated files outside the checkout. The generator contains privileged information and must never be supplied to an agent taking the test.
 
+[Six-model results](#compact-pilot-scores) · [Astra Low vs xhigh](#astra-low-vs-xhigh)
+
 ## Local reproduction
 
 Use Python 3.11 and a separate working directory. Set D to the absolute path of this directory in the checkout.
@@ -142,14 +144,35 @@ The same GPT-6.3 Astra low endpoint reported 157,920 input tokens for the origin
 
 ### Compact pilot scores
 
-| Requested route and effort | Single /10 | Ordered /10 | Probe /10 | Timing /20 | Total /50 | Input tokens | Output tokens |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Team Plan DeepSeek V4.1 Flash 1214 Max | 3 | 2 | 0 | 2 | 7 | 12,751 | 393,536 |
-| Ark GLM 5.4 Max | 4 | 2 | 1 | 3 | 10 | 41,071 | 478,518 |
-| Ark Kimi K3.1 Pro Max | 7 | 3 | 1 | 4 | 15 | 45,972 | 225,905 |
-| Ark GPT-6.2 Astra Max | 6 | 1 | 3 | 6 | 16 | 10,246 | 102,895 |
-| GPT-6.3 Astra Low | 5 | 2 | 5 | 5 | 17 | 31,520 | 7,702 |
+| Requested route and effort | Single /10 | Ordered /10 | Probe /10 | Timing /20 | Total /50 | Accuracy | Input tokens | Output tokens |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Team Plan DeepSeek V4.1 Flash 1214 Max | 3 | 2 | 0 | 2 | 7 | 14% | 12,751 | 393,536 |
+| Ark GLM 5.4 Max | 4 | 2 | 1 | 3 | 10 | 20% | 41,071 | 478,518 |
+| Ark Kimi K3.1 Pro Max | 7 | 3 | 1 | 4 | 15 | 30% | 45,972 | 225,905 |
+| Ark GPT-6.2 Astra Max | 6 | 1 | 3 | 6 | 16 | 32% | 10,246 | 102,895 |
+| GPT-6.3 Astra Low | 5 | 2 | 5 | 5 | 17 | 34% | 31,520 | 7,702 |
+| **GPT-6.3 Astra xhigh** | **5** | **8** | **5** | **9** | **27** | **54%** | **31,520** | **290,543** |
 
 All 50 decisions per row have a completed response. Counts cover scored requests only. Truncated or timed-out requests were excluded and retried. Some requests used explicit brevity instructions and different output caps. Kimi used Chat Completions. Kimi single groups and the first GLM ordered group used two requests per sheet (2 + 3 questions). Other groups used five questions per sheet. Efforts are requested settings. Provider token accounting differs.
 
 These scores are exploratory. All tasks reuse the same two recordings and selected stress cases. Small printed numbers and crop resampling may contribute to errors. A uniform guess scores 20% on single and 5% on the other task types. A low score does not establish human solvability.
+
+### Astra Low vs xhigh
+
+The xhigh run scored **27/50 (54%)**, up 20 percentage points from Low. Ordered interventions accounted for six of the ten additional correct decisions. Timing was the only task below 50% for xhigh.
+
+| Decisions | Low | xhigh | Wrong → right | Right → wrong | Both right | Both wrong |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Single | 5/10 | 5/10 | 3 | 3 | 2 | 2 |
+| Ordered | 2/10 | 8/10 | 7 | 1 | 1 | 1 |
+| Probe | 5/10 | 5/10 | 1 | 1 | 4 | 4 |
+| Timing | 5/20 | 9/20 | 6 | 2 | 3 | 9 |
+| **All** | **17/50** | **27/50** | **17** | **7** | **10** | **16** |
+
+Both runs used the same ten contact sheets, five decisions per request, identical prompts, high image detail and no tools. All ten xhigh requests completed on the first attempt. Input usage was identical. The xhigh run used 37.7 times as many output tokens. Timing includes 5/10 on the first sample and 4/10 on the retime sample.
+
+To repeat the comparison with the compact inputs and Bash variable above, set MODEL to the GPT-6.3 Astra route and use fresh result labels.
+
+    COMPACT_LABEL=low EFFORT=low python "$D/evaluate.py" $groups
+    COMPACT_LABEL=xhigh EFFORT=xhigh python "$D/evaluate.py" $groups
+    python "$D/compare_models.py" low xhigh
