@@ -112,7 +112,7 @@ def constraints():
     )
 
     def hits(a, b):
-        return cv2.intersectConvexConvex(a, b)[0] > 1e-9
+        return cv2.intersectConvexConvex(1000 * a, 1000 * b)[0] > 1e-3
 
     edges = []
     for i, (h, d) in enumerate(zip(hull, steps)):

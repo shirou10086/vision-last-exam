@@ -30,3 +30,32 @@ Three adjacent clips from one Quest 3 recording (P0002_210fc0da). GPT-6.3 Astra 
 | Hidden shape | 0/1 | Match one of 25 bowl width and bend variants. Original ranked first by mean projected mask IoU across four poses (0.9400), predicted candidate second (0.9273). This check uses privileged calibration and masks. |
 
 The earlier symmetric shape grid scored 1/1. Both correct parameters were medians. We changed spacing and shuffle after seeing that result, so the revised trial is exploratory. Uniform guessing gives 4% on this sheet. An image-free prior could do better. Before submission, test independent scenes, human solvability and shortcuts, particularly the near-tie in shape and ambiguity of occluded extents.
+
+## Motion and layered visibility follow-up
+
+Add train_quest3/clip-000006.tar as 6.tar and GLBs for 7, 9, 28, 30 and 31. The second recording is P0002_273c2819. Both recordings feature the same participant. Each prompt groups five scenarios. Each group gets one call, with ID and time graded together per scenario. Use the same environment as above.
+
+    python "$D/challenge.py"
+    python "$D/evaluate.py" impact0 impact6 spin0 spin6 freeze0 freeze6 freeze0b freeze6b exposure0 exposure6 brake0 brake6 reveal0 reveal6 peak0 peak6
+    python "$D/score.py" challenge
+
+Open challenge.html. All diagrams use real HOT3D frame-zero geometry or masks with synthetic motion. The context photos are optional for solving them. These trials measure geometric reasoning with clean diagrams. They do not establish egocentric perception difficulty or human performance.
+
+* Impact uses continuous separating axes under relative translation. Spin adds signed turns about moving centers. Spin scenarios exclude matching first pairs under pure translation whenever a translation collision exists.
+* Freeze maximizes the delay to the first collision. Its b batches limit each winning ID to two occurrences per group and exclude solutions at or above 95 ticks. Exposure minimizes the number of ticks with any collision, counting simultaneous events once. The best intervention must beat the runner-up by at least 15 ticks. Objects follow prescribed trajectories even through overlaps.
+* Rotating trials check ticks 1–100 using a 10 mm² overlap threshold. OpenCV uses millimeter coordinates to avoid missing small intersections. Earlier meter-scale rotation trials were invalidated. The original translation pilot also had one missing blocker, corrected without changing its score.
+* Reveal uses a target and two independently aligned blockers. Peak varies both blockers over time and asks when removing one reveals most of the target. These are synthetic image-plane transformations.
+* The numerical tolerance is 10 ticks or 10 percentage points. IDs must match exactly. Results are exploratory, with correlated items and adaptive task design.
+* Brake chooses one object and one stopping tick among five per object, then minimizes the union of overlap ticks. The winning stop is the earliest in 9/10 cases. Do not treat the 25 choices as equally likely.
+
+| Astra low | Correct items |
+| --- | ---: |
+| Impact | 10/10 |
+| Spin | 8/10 |
+| Freeze including b | 17/20 |
+| Exposure | 6/10 |
+| Brake | 5/10 |
+| Reveal | 10/10 |
+| Peak | 9/10 |
+
+For Brake, Astra identified the correct object and stop tick in 9/10 cases. Four of those failed on duration. The answer distribution needs rebalancing before testing action selection. A separate Shapely check on the unrounded polygons agreed on the rotating scenarios. With rounded drawing coordinates the Brake winners stayed the same and counts changed by at most six ticks. This tests geometry, not human solvability.

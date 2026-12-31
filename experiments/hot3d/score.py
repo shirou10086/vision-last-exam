@@ -4,6 +4,16 @@ import json
 from html import escape
 from pathlib import Path
 
+CHALLENGES = [
+    f"{kind}{clip}"
+    for kind in ("impact", "spin", "freeze", "brake", "exposure", "reveal", "peak")
+    for clip in (0, 6)
+] + ["freeze0b", "freeze6b"]
+
+
+def close(x, y):
+    return type(x) in (int, float) and 0 <= x <= 100 and abs(x - y) <= 10
+
 
 def grade(name, truth, raw):
     failed = [False] * len(truth)
@@ -13,11 +23,19 @@ def grade(name, truth, raw):
         return failed
     if type(answer) != list or len(answer) != len(truth):
         return failed
-    if name == "visibility":
+    if name in CHALLENGES and name.startswith(
+        ("impact", "spin", "freeze", "brake", "exposure")
+    ):
         return [
-            type(x) in (int, float) and 0 <= x <= 100 and abs(x - y) <= 10
+            type(x) == list
+            and len(x) == len(y)
+            and all(type(i) == int for i in x[:-1])
+            and x[:-1] == y[:-1]
+            and close(x[-1], y[-1])
             for x, y in zip(answer, truth)
         ]
+    if name == "visibility" or name in CHALLENGES:
+        return [close(x, y) for x, y in zip(answer, truth)]
     if name == "constraints":
         return [
             type(x) == list and all(type(k) == int for k in x) and x == y
@@ -30,9 +48,12 @@ def grade(name, truth, raw):
 
 if __name__ == "__main__":
     body = [
-        "<meta charset=utf-8><title>HOT3D pilot</title><style>body{max-width:1100px;margin:3em auto;font:18px/1.6 system-ui;color:#18304a}img{max-width:48%;vertical-align:top;margin:5px}h2{border-top:2px solid #299}</style><h1>HOT3D · Astra low</h1>One recording · private author review · click images for full resolution"
+        "<meta charset=utf-8><title>HOT3D pilot</title><style>body{max-width:1100px;margin:3em auto;font:18px/1.6 system-ui;color:#18304a}img{max-width:48%;vertical-align:top;margin:5px}h2{border-top:2px solid #299}</style><h1>HOT3D · Astra low</h1>Exploratory pilot · private author review · click images for full resolution"
     ]
-    for name in ["visibility", "constraints", "shape"]:
+    import sys
+
+    challenge = sys.argv[1:] == ["challenge"]
+    for name in CHALLENGES if challenge else ["visibility", "constraints", "shape"]:
         d = Path("spatial") / name
         truth = json.loads((d / "truth.json").read_text())
         prediction = json.loads((d / "prediction.json").read_text())
@@ -44,4 +65,4 @@ if __name__ == "__main__":
         )
         for path in sorted(d.glob("*.png")):
             body.append(f'<a href="{path}"><img src="{path}"></a>')
-    Path("review.html").write_text("\n".join(body))
+    Path("challenge.html" if challenge else "review.html").write_text("\n".join(body))

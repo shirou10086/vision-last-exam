@@ -5,9 +5,11 @@ import sys
 import urllib.request
 from pathlib import Path
 
+from score import CHALLENGES
+
 model = os.environ["MODEL"]
 for i in sys.argv[1:]:
-    if i not in ("shape", "constraints", "visibility"):
+    if i not in CHALLENGES and i not in ("shape", "constraints", "visibility"):
         raise ValueError(i)
     path = Path("spatial") / i
     question = (path / "prompt.txt").read_text()
@@ -39,7 +41,7 @@ for i in sys.argv[1:]:
         },
     )
     try:
-        with urllib.request.urlopen(r, timeout=100) as ans:
+        with urllib.request.urlopen(r, timeout=240) as ans:
             for line in ans:
                 if not line.startswith(b"data: {"):
                     continue
