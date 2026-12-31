@@ -139,3 +139,17 @@ The command example uses Bash. Set MODEL, RESPONSES_URL and API_KEY for the inte
 Each prompt uses one PNG. Motion boards retain the first stereo pair and all five independent commands. They share a crop covering the colored markers plus padding and keep the signed angles. Probe boards arrange all five targets in rows with marked left, clean left and clean right views. The prompt and images are separate from the reference answers. These boards omit adjacent stereo pairs and rescale the views, so use the compact baseline for comparisons.
 
 The same GPT-6.3 Astra low endpoint reported 157,920 input tokens for the original 50 decisions and 31,520 for the compact version. This measures input usage only. Max reasoning can dominate the total token count. Reported usage excludes unsuccessful requests.
+
+### Compact pilot scores
+
+| Requested route and effort | Single /10 | Ordered /10 | Probe /10 | Timing /20 | Total /50 | Input tokens | Output tokens |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Team Plan DeepSeek V4.1 Flash 1214 Max | 3 | 2 | 0 | 2 | 7 | 12,751 | 393,536 |
+| Ark GLM 5.4 Max | 4 | 2 | 1 | 3 | 10 | 41,071 | 478,518 |
+| Ark Kimi K3.1 Pro Max | 7 | 3 | 1 | 4 | 15 | 45,972 | 225,905 |
+| Ark GPT-6.2 Astra Max | 6 | 1 | 3 | 6 | 16 | 10,246 | 102,895 |
+| GPT-6.3 Astra Low | 5 | 2 | 5 | 5 | 17 | 31,520 | 7,702 |
+
+All 50 decisions per row have a completed response. Counts cover scored requests only. Truncated or timed-out requests were excluded and retried. Some requests used explicit brevity instructions and different output caps. Kimi used Chat Completions. Kimi single groups and the first GLM ordered group used two requests per sheet (2 + 3 questions). Other groups used five questions per sheet. Efforts are requested settings. Provider token accounting differs.
+
+These scores are exploratory. All tasks reuse the same two recordings and selected stress cases. Small printed numbers and crop resampling may contribute to errors. A uniform guess scores 20% on single and 5% on the other task types. A low score does not establish human solvability.
