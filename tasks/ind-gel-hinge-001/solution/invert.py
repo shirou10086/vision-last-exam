@@ -6,7 +6,8 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-from scipy.optimize import least_squares
+from scipy.optimize import least_squares, linear_sum_assignment
+from scipy.spatial.distance import cdist
 
 
 def load(root):
@@ -34,11 +35,32 @@ def predict(images, wrench):
     ).astype(float)
     n = len(wrench)
     x -= x[:n].mean(0)
-    gram = x[:n] @ x.T
-    gram /= np.median(np.diag(gram[:, :n]))
+    x /= np.sqrt(np.median((x[:n] ** 2).sum(axis=1)))
     mean = wrench.mean(0)
-    alpha = np.linalg.solve(gram[:, :n] + np.eye(n) * 0.1, wrench - mean)
-    return gram[:, n:].T @ alpha + mean
+    scale = wrench.std(0)
+    y = (wrench - mean) / scale
+
+    # Means of complete packets are paired even without individual timestamps.
+    def pool(v):
+        return v[:n].reshape(-1, 16, v.shape[1]).mean(axis=1)
+
+    u = pool(x)
+    pred = x @ u.T @ np.linalg.solve(u @ u.T + np.eye(len(u)) * (0.1 / 16), pool(y))
+    yield "packet means", pred[n:] * scale + mean, None
+
+    # Alternate matching and fitting. Subtract the leverage of each image
+    # before reassigning it, so it cannot confirm its own provisional target.
+    gram = x @ x[:n].T
+    smoother = np.linalg.solve(gram[:n] + np.eye(n) * 0.1, gram.T).T
+    diag = np.diag(smoother[:n])[:, None]
+    for step in range(3):
+        rows = []
+        for j in range(0, n, 16):
+            d = cdist(pred[j : j + 16], y[j : j + 16], "sqeuclidean")
+            rows.extend(j + linear_sum_assignment(d)[1])
+        pred = smoother @ y[rows]
+        pred[:n] = (pred[:n] - diag * y[rows]) / (1 - diag)
+        yield f"assignment {step + 1}", pred[n:] * scale + mean, np.array(rows)
 
 
 def line(z):
@@ -69,7 +91,8 @@ def fit(delta, bits, starts=20):
 if __name__ == "__main__":
     root = Path(sys.argv[1])
     images, wrench, bits = load(root)
-    predicted = predict(images, wrench)
+    for _, predicted, _ in predict(images, wrench):
+        pass
     loss, u, p = fit(predicted[::2] - predicted[1::2], bits)[0]
     answer = {"direction": u.tolist(), "point_mm": p.tolist()}
     print(loss, answer)

@@ -1,17 +1,17 @@
 # Evaluation on the released inputs
 
-Each row is one independent attempt. The solver received the exact task instructions and a clean copy of the public assets. An isolated, non-root Python tool loop provided NumPy, SciPy, OpenCV, Pillow and an image viewer. The container ran with Docker network mode none, no host mounts, no network tools and web_search=0. Only the driver could call the model endpoint. The model could neither read the verifier and ground truth nor obtain scoring feedback. It could write files and inspect its own output.
+Each row is one independent attempt. Full trials used the exact task instructions and a clean copy of the public assets. An isolated, non-root Python tool loop provided NumPy, SciPy, OpenCV, Pillow and an image viewer. The container ran with Docker network mode none, no host mounts, no network tools and web_search=0. Only the driver could call the model endpoint. The model could neither read the verifier and ground truth nor obtain scoring feedback. It could write files and inspect its own output.
 
-Full runs had 40 tool rounds and 2,700 seconds. The driver accepted only the final answer file, including files written before a round limit. Max and xhigh indicate requested reasoning effort. Text controls had no assets. Metadata controls had all auxiliary text files and an inventory of file names and byte sizes. Both were asked for a best guess within eight rounds. The unchanged verifier scored all conditions. Incorrect indices are zero-based. The binary reward covers a single coupled experiment. It is not an estimate of population accuracy.
+Full runs used a 40-round tool budget and a 2,700-second limit checked at the start of each round. Each Python call had 90 seconds. Trials ran with two CPUs and 3 GiB of memory. The driver accepted only the final answer file, including files written before a round limit. Max and xhigh indicate requested reasoning effort. Text controls had no assets. Metadata controls had all auxiliary text files and an inventory of file names and byte sizes. Both were asked for a best guess within eight rounds. The unchanged verifier scored all conditions. Incorrect indices are zero-based. The binary reward covers a single coupled experiment. It is not an estimate of population accuracy.
 
-The switches refer to a virtual hinge. The independent measurements used to calculate them are the synchronized six-axis wrenches. Only the two geometric errors are scored. The 800 bits are observations.
+In the earlier experiment with individually paired calibration labels, GPT-6.2 Astra Max, GPT-6.3 Astra xhigh and DeepSeek 1214 passed. Kimi missed the angular tolerance. The released task withholds the within-packet association. The switches refer to a virtual hinge. The independent measurements used to calculate them are the synchronized six-axis wrenches. Only the two geometric errors are scored. The 800 bits are observations. DeepSeek encountered an array indexing error on the final round and wrote no answer. This is an execution failure and gives no estimate of the angular error.
 
 | Model and condition | Reward | Component results |
 | --- | ---: | --- |
-| GPT-6.2 Astra Max | 1 | 2/2 checks. Angle 3.141°. Distance 0.508 mm. |
-| GPT-6.3 Astra xhigh | 1 | 2/2 checks. Angle 3.933°. Distance 0.802 mm. |
-| GPT-6.3 Astra xhigh, text | 0 | 0/2 checks. Angle 89.030°. Distance 7.406 mm. |
-| GPT-6.3 Astra xhigh, metadata | 0 | 0/2 checks. Angle 84.097°. Distance 7.102 mm. |
+| GPT-6.2 Astra Max | 1 | 2/2 checks. Angle 3.073°. Distance 0.473 mm. |
+| DeepSeek V4.1 Flash 1214 Max | 0 | No valid submitted answer |
+| GPT-6.3 Astra xhigh, text | 0 | 0/2 checks. Angle 89.697°. Distance 7.950 mm. |
+| GPT-6.3 Astra xhigh, metadata | 0 | 0/2 checks. Angle 84.630°. Distance 7.216 mm. |
 
 ## Validation
 
@@ -21,26 +21,24 @@ Harbor 1.4 task schema, Harbor CLI 0.31.0. The repository validator passed. Orac
 
 ### GPT-6.2 Astra Max
 
-Returned model ID `gpt-6.2-astra`. 20 rounds. 17 Python and 6 image calls. Status completed.
+Returned model ID `gpt-6.2-astra`. 17 rounds. 20 Python and 4 image calls. Status completed.
 
 ```json
-{"direction": [0.2503361327906681, 0.8224827393392012, 0.5107386455991915], "point_mm": [4.391407299500224, 2.7584180716820885, -6.5945257946049]}
+{"direction": [-0.30801254084835333, -0.8075134584382072, -0.5030410411897893], "point_mm": [4.752152183709857, 2.2812844970364656, -6.571810512054516]}
 ```
 
-### GPT-6.3 Astra xhigh
+### DeepSeek V4.1 Flash 1214 Max
 
-Returned model ID `gpt-6.3-astra`. 40 rounds. 32 Python and 8 image calls. Status turn limit.
+Returned model ID `deepseek-v4-1-flash-261214`. 40 rounds. 36 Python and 4 image calls. Status turn limit without answer.
 
-```json
-{"direction": [0.252, 0.8129397271630905, 0.525], "point_mm": [4.3535158656233115, 2.6355000000000004, -6.1706450458579045]}
-```
+No valid answer was available.
 
 ### GPT-6.3 Astra xhigh, text
 
 Returned model ID `gpt-6.3-astra`. 2 rounds. 1 Python and 0 image calls. Status completed.
 
 ```json
-{"direction": [0.42, -0.56, 0.714142842854285], "point_mm": [6.0, 4.5, 1.5857156540161843e-16]}
+{"direction": [0.4, -0.55, 0.7331439149307589], "point_mm": [7.15, 5.2, 0.0]}
 ```
 
 ### GPT-6.3 Astra xhigh, metadata
@@ -48,5 +46,5 @@ Returned model ID `gpt-6.3-astra`. 2 rounds. 1 Python and 0 image calls. Status 
 Returned model ID `gpt-6.3-astra`. 8 rounds. 8 Python and 0 image calls. Status turn limit.
 
 ```json
-{"direction": [0.4524847264035067, -0.45682598701362326, 0.7658770070713526], "point_mm": [2.723075146705686, -3.8056228248562416, -3.8787655047373377]}
+{"direction": [0.46704250280172044, -0.4650423207768737, 0.7520684413423849], "point_mm": [2.111219521003751, -3.5279338824251316, -3.4925914516441994]}
 ```

@@ -31,6 +31,15 @@ def choose(table):
     return n, r, ids
 
 
+def calibration_rows():
+    # For each packet, CSV rows index the original image tiles in random order.
+    return (
+        np.random.default_rng(614127)
+        .permuted(np.arange(N).reshape(-1, 16), axis=1)
+        .ravel()
+    )
+
+
 def export(video, table):
     ASSETS.mkdir(parents=True, exist_ok=True)
     n, r, ids = choose(table)
@@ -59,7 +68,7 @@ def export(video, table):
     wrench[:, 3:] *= 1000
     np.savetxt(
         ASSETS / "wrenches.csv",
-        wrench[:N],
+        wrench[calibration_rows()],
         delimiter=",",
         header="Fx,Fy,Fz,Mx,My,Mz",
         comments="",

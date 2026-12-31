@@ -51,7 +51,14 @@ def main(root):
     for k in [1, 5, 20]:
         knn = wrench[order[:, :k]].mean(axis=1)
         compare(f"knn-{k}", knn[::2] - knn[1::2], bits, truth)
-    predicted = predict(images, wrench)
+    from build import calibration_rows
+
+    true = np.argsort(calibration_rows())
+    for name, predicted, assignment in predict(images, wrench):
+        if assignment is not None:
+            print(name, "matches", np.sum(true == assignment), n)
+        compare(name, predicted[::2] - predicted[1::2], bits, truth)
+
     delta = predicted[::2] - predicted[1::2]
     u, p = compare("all", delta, bits, truth)
     for k in range(4):

@@ -7,7 +7,8 @@ https://github.com/mrHuangyz/TaF-VLA
 Source sequence: taf_dataset/custom_designed/custom_designed_6*6_mark_obj1.
 Original optical sensor video and synchronized force/torque measurements.
 Sampled in disjoint acquisition blocks, resized to 64 by 64, shuffled and
-packed as lossless mosaics. Moments were converted from N m to N mm.
+packed as lossless mosaics. Moments were converted from N m to N mm. Calibration readouts
+were shuffled independently within packets of 16 states.
 Switch bits are virtual differential hinge loads computed from real wrenches.
 The virtual hinge is an author-defined calibration target. No hardware
 hinge or physical limit switch was recorded by the source authors.
