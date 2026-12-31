@@ -5,11 +5,15 @@ import sys
 import urllib.request
 from pathlib import Path
 
-from score import CHALLENGES
+from score import CHALLENGES, DECISIONS
 
 model = os.environ["MODEL"]
 for i in sys.argv[1:]:
-    if i not in CHALLENGES and i not in ("shape", "constraints", "visibility"):
+    if (
+        i not in DECISIONS
+        and i not in CHALLENGES
+        and i not in ("shape", "constraints", "visibility")
+    ):
         raise ValueError(i)
     path = Path("spatial") / i
     question = (path / "prompt.txt").read_text()

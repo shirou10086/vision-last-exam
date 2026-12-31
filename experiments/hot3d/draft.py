@@ -35,8 +35,8 @@ def frame(clip, index):
     return cam, objects, images
 
 
-def mask(o):
-    m = o["masks_amodal"]["1201-1"]
+def mask(o, field="masks_amodal"):
+    m = o[field]["1201-1"]
     pixels = np.zeros(m["height"] * m["width"], bool)
     for start, count in np.array(m["rle"]).reshape(-1, 2):
         pixels[start : start + count] = True

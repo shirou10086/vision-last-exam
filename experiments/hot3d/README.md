@@ -59,3 +59,40 @@ Open challenge.html. All diagrams use real HOT3D frame-zero geometry or masks wi
 | Peak | 9/10 |
 
 For Brake, Astra identified the correct object and stop tick in 9/10 cases. Four of those failed on duration. The answer distribution needs rebalancing before testing action selection. A separate Shapely check on the unrounded polygons agreed on the rotating scenarios. With rounded drawing coordinates the Brake winners stayed the same and counts changed by at most six ticks. This tests geometry, not human solvability.
+
+## Decision-only trials
+
+Use the same clips and models as the follow-up above. Install the additional geometry dependencies before running unit tests.
+
+    python -m pip install shapely==2.2.0 rtree==1.4.1
+    python "$D/intervention.py"
+    python "$D/hidden.py"
+    python "$D/evaluate.py" plan0 plan6 ego0 ego6 order0 order6 sequence0 sequence6 control0 control6 lookahead0 lookahead6 probe0 probe6
+    python "$D/score.py" decisions
+
+Open decisions.html locally. Only the IDs matter. An ordered pair earns credit only if both IDs and their order match. A uniform independent guess scores 20% on single selections and 5% on ordered pairs.
+
+### Intervention
+
+The paired conditions reuse the same object poses, planned motions and objectives. Ego presents stereo frames 0, 3 and 5 followed by five left-camera images showing alternative commands projected at table height 0.72 m. Plan supplies metric footprints and arrows. All motion after frame zero is hypothetical. The intervention model uses convex footprints, ignoring vertical separation and physical response.
+
+Search all five single stops (tick 10) or 20 ordered stops (ticks 10 and 40). Minimize the number of ticks where any pair overlaps by at least 10 mm². Reject ambiguous cases where the top two plans differ by fewer than 10 ticks for singles or eight for pairs. Require an improvement of at least 10 ticks over the best single stop. Verify winners after rounding the plan coordinates to pixels. A separate OpenCV check agreed with the Shapely optima on all 20 layouts with synthetic motions.
+
+The mixed set requires a different optimal first action in positions two and four of each group. The separate lookahead set uses a fresh seed and requires this property throughout. Sampling conditions are withheld from the model. Layouts repeat across motions. Selection biases can make some IDs more frequent.
+
+### Hidden geometry
+
+For each of ten objects use five left-camera rays through marked pixels. Rank the span between the first and last mesh intersections along each ray, including air gaps. The longest and shortest must stay separated from competitors under one-pixel horizontal or vertical perturbations by over 1.5 mm and over 4.5% of maximum span. The smallest observed separation was 1.52 mm. Neither sensor accuracy nor human discriminability is guaranteed by this geometric check. An earlier longest-only pilot included marks behind the forearm and was excluded. The scored keyboard crop restricts sampling to exposed keys.
+
+### Astra low results
+
+Each condition uses two calls of five decisions each. Paired scores are correlated. The two recordings come from the same participant and no human baseline has been measured.
+
+| Condition | Metric plan | Ego stereo |
+| --- | ---: | ---: |
+| Single stop, mixed | 8/10 | 8/10 |
+| Ordered stops, mixed | 8/10 | 4/10 |
+| Ordered stops, different optimal first action | 8/10 | 3/10 |
+| Longest and shortest probe spans | — | 4/10 |
+
+The plan vs ego comparison changes both viewpoint and geometry information. It cannot isolate a causal effect of camera viewpoint. Human review and independent recordings are needed before submission.
