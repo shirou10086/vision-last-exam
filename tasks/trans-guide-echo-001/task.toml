@@ -1,0 +1,34 @@
+schema_version = "1.4"
+artifacts = [{ source = "/workspace/answer.json", destination = "answer.json" }]
+
+[task]
+name = "vle/trans-guide-echo-001"
+version = "1.0.0"
+description = "Register science channels and infer a guide star's brightness cycle through a spacecraft's subpixel attitude response."
+keywords = ["guidance", "pointing control", "focal plane", "time series"]
+
+[metadata]
+domain = "D06 Transportation & Aerospace"
+capability = "III. Super-Decoding"
+modality = "multi_image"
+image_count = 12
+image_resolution = "1200x528"
+audio_removed = true
+face_policy = "strict_zero_face"
+source_platform = "MAST, NASA Kepler"
+source_id = "Q2 long cadence 2009259160929, 12 fields listed in authoring/images.py, FGM05SIGMAG06"
+source_license = "CC0-1.0"
+reward_rule = "Binary. Exact focal-plane mapping, period within 0.10 days, circular crest times within 0.35 days and signed roll within 20 micro-pixels."
+
+[agent]
+timeout_sec = 2700
+[environment]
+build_timeout_sec = 900
+cpus = 2
+memory_mb = 4096
+storage_mb = 6144
+workdir = "/workspace"
+network_mode = "public"
+[verifier]
+timeout_sec = 90
+user = "root"
