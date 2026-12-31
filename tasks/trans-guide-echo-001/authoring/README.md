@@ -34,3 +34,11 @@ The 0.10-day allowance spans roughly one Fourier resolution element near this pe
 A drift-only intensity-centroid assignment scores 7/12 records. It recovers all five numerical conditions when followed by the same physical decoder. Keeping the arbitrary file index instead gives one correct numerical condition, including a roll of +92.36. This is why the task explicitly requests the focal-plane association. A correct scalar period alone leaves the geometry uncertain. The [agent evaluation](EVALUATION.md) includes earlier versions.
 
 The roll amplitude is about one part in 18,000 of a pixel. Magnifying individual exposures does not expose its sign directly. Inferring it requires integrating thousands of samples and separating the expansion and translation modes. This scale motivates the visual difficulty. A trained-observer trial has not been conducted.
+
+## Roll reference uncertainty
+
+From the task directory, `python authoring/uncertainty.py science withheld` checks that the 11 reference readout channels are mutually distinct and separate from the public ones. Removing each reference channel in turn and repeating the field decomposition gives signed responses from −61.27 to −44.24 millionths of a pixel. The channel jackknife standard error is 13.79 millionths of a pixel. This measures sensitivity to the choice of sensors. All eleven observe the same spacecraft, so this statistic cannot assess common calibration bias.
+
+## Can sampling gaps reveal the period?
+
+The guide analysis uses the public observing window, so a periodic pattern of missing data is a possible shortcut. Run `python authoring/missing.py environment/assets` to discard all photometry and retain only which stamps are entirely black. The strongest floating-mean spectral peak of the number of available detectors occurs at 5.0684 days. Using only the indicator that five or more detectors are available gives 4.7529 days. Both miss the guide period by more than 1.9 days. This ablation reads the pixel mask and is separate from the no-media agent control.

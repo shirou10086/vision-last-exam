@@ -30,12 +30,12 @@ HOLDOUT = [
 ]
 
 
-def reference_roll(folder, ticks, p, offsets):
+def reference_roll(folder, ticks, p, offsets, targets=HOLDOUT):
     # Do not use a polynomial fitted on any channel exposed in the task.
     public_channels = {1, 13, 5, 33, 9, 53, 30, 73, 49, 77, 69, 81}
     shifts = []
     design = []
-    for kid in HOLDOUT:
+    for kid in targets:
         with fits.open(folder / f"{kid:09}.fits.gz") as hdul:
             header = hdul[0].header
             assert header["KEPLERID"] == kid and header["QUARTER"] == 2
